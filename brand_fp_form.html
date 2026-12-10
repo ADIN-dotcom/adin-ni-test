@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Бриф FP · ADIN</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1E3A5F;--navy-mid:#2d5a8e;--navy-s:#dce8f5;
+  --cream:#f8f6f0;--cream-d:#ede8df;--line:#d5cfc2;
+  --ink:#1a1a2e;--ink-soft:#4a4a6a;--ink-faint:#6b6b88;
+  --red:#b03a23;--gold-s:#fff8e1;--gold:#c9a84c;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.55;
+  background:var(--cream);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+.header{background:var(--navy);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.logo{color:#fff;font-size:20px;font-weight:700;letter-spacing:.02em}
+.logo-sub{color:#b5c6da;font-size:12px}
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar{width:min(160px,24vw);height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:#fff;transition:width .3s}
+.progress-txt{color:#b5c6da;font-size:13px;white-space:nowrap}
+
+.screen{display:none;flex:1}
+.screen.active{display:block}
+.narrow{max-width:560px;margin:56px auto;padding:0 24px;text-align:center}
+.narrow h1{font-size:26px;line-height:1.25;color:var(--navy);margin-bottom:12px;text-wrap:balance}
+.narrow p{color:var(--ink-soft);margin-bottom:16px}
+.code-input{width:100%;padding:16px;text-align:center;font-size:24px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  border:2px solid var(--line);border-radius:10px;color:var(--navy);background:#fff}
+.btn{min-height:48px;padding:0 28px;border-radius:10px;border:0;cursor:pointer;font-weight:500;background:var(--navy);color:#fff}
+.btn:hover{background:var(--navy-mid)}
+.btn:disabled{background:#8fa0b3;cursor:not-allowed}
+.btn.ghost{background:var(--cream-d);color:var(--ink-soft)}
+.btn.ghost:hover{background:#e0dbd0}
+.btn.wide{width:100%;margin-top:20px}
+.err{color:var(--red);font-size:15px;margin-top:12px}
+.consent{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:24px 0 8px;font-size:14px;color:var(--ink-soft);cursor:pointer}
+.consent input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--navy)}
+
+.form{max-width:760px;margin:0 auto;padding:36px 24px 64px}
+.form h2{font-size:26px;line-height:1.25;color:var(--navy);text-wrap:balance}
+.form h2:focus{outline:none}
+.lead{color:var(--ink-soft);margin-top:6px}
+.q{border:0;margin-top:28px;min-width:0}
+.q .t{display:block;font-weight:600;margin-bottom:8px;padding:0}
+.q small{display:block;color:var(--ink-faint);font-size:14px;margin:-4px 0 8px}
+input.f,textarea.f{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea.f{min-height:96px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);
+  border-radius:22px;background:#fff;cursor:pointer;font-size:15px;position:relative}
+.pill input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pill:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.pill:has(input:focus-visible),.btn:focus-visible,.f:focus-visible,.code-input:focus-visible,.consent input:focus-visible,.miss button:focus-visible{outline:3px solid #7fa8d6;outline-offset:2px}
+.five{display:flex;gap:6px}
+.five .pill{width:44px;padding:0;border-radius:50%}
+.row{display:grid;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--cream-d);font-size:15px}
+.row.pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.row.pair .l{text-align:right}
+.row.agree{grid-template-columns:minmax(0,1fr) auto}
+.ends{display:flex;justify-content:space-between;gap:16px;width:244px;margin-left:auto;font-size:13px;color:var(--ink-faint);line-height:1.3}
+.ends span:last-child{text-align:right}
+.row.pts{grid-template-columns:minmax(0,1fr) 96px;max-width:480px;padding:6px 0;border:0}
+.row.pts input{text-align:right}
+.sum{font-weight:600;margin-top:10px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.miss{background:var(--gold-s);border:1px solid var(--gold);border-radius:10px;padding:16px 18px;margin-top:32px}
+.miss ul{list-style:none;margin-top:8px}
+.miss button{background:none;border:0;padding:8px 0;min-height:40px;text-align:left;text-decoration:underline;cursor:pointer;color:var(--navy)}
+@media(max-width:640px){
+  .header{padding:12px 16px}.form{padding:28px 16px 48px}.narrow{margin:36px auto;padding:0 16px}
+  .row.pair{grid-template-columns:1fr 1fr}
+  .row.pair .l{text-align:left}.row.pair .r{text-align:right}
+  .row.pair .five{grid-column:1/-1;order:3;justify-content:space-between}
+  .row.agree{grid-template-columns:1fr}.row.agree .five{justify-content:space-between}
+  .ends{width:auto;margin:0}
+  .nav .btn{flex:1;padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <div class="logo">ADIN</div>
+    <div class="logo-sub" id="logo-sub"></div>
+  </div>
+  <div class="progress-wrap" id="progress" hidden>
+    <div class="progress-bar"><div class="progress-fill" id="pbar"></div></div>
+    <div class="progress-txt" id="ptxt"></div>
+  </div>
+</header>
+
+<main class="screen active" id="screen-login">
+  <form class="narrow" id="login-form">
+    <h1 id="login-title"></h1>
+    <p id="login-sub"></p>
+    <input class="code-input" id="code-input" type="text" placeholder="ADIN-XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="err" id="login-error" role="alert" hidden></p>
+    <button class="btn wide" id="btn-enter"></button>
+  </form>
+</main>
+
+<main class="screen" id="screen-intro">
+  <div class="narrow">
+    <h1 id="intro-title"></h1>
+    <p id="intro-text"></p>
+    <p id="intro-note"></p>
+    <label class="consent"><input type="checkbox" id="consent"><span id="consent-text"></span></label>
+    <p class="err" id="consent-err" role="alert" hidden></p>
+    <button class="btn wide" id="btn-start"></button>
+  </div>
+</main>
+
+<main class="screen" id="screen-form">
+  <div class="form">
+    <h2 id="step-title" tabindex="-1"></h2>
+    <p class="lead" id="step-lead"></p>
+    <div id="step-body"></div>
+    <div class="miss" id="miss" hidden></div>
+    <div class="nav">
+      <button class="btn ghost" type="button" id="btn-back"></button>
+      <button class="btn" type="button" id="btn-next"></button>
+    </div>
+  </div>
+</main>
+
+<main class="screen" id="screen-finish">
+  <div class="narrow"><h1 id="finish-title"></h1><p id="finish-text"></p></div>
+</main>
+
+<main class="screen" id="screen-error">
+  <div class="narrow">
+    <h1 id="error-title"></h1>
+    <p id="error-text"></p>
+    <p class="err" id="error-detail"></p>
+    <button class="btn" type="button" id="btn-retry"></button>
+  </div>
+</main>
+
+<script>
+// Бриф FP — программа «Нарратив бренда · Первое лицо», для владельца без команды.
+//
+// Вопросы собираются из эталонов репозитория adin-ni-backend (docs/fp):
+//   node docs/fp/build_reference.js --form <путь к этой странице>
+// Руками блок FP-QUESTIONS не править. Баллов и названий типов сюжета в нём
+// нет намеренно: они скрыты от владельца. Анализ считает сервер.
+const QUESTIONS = /* FP-QUESTIONS:BEGIN */ {
+  ru: [{"id":"A","t":"A. Паспорт","l":"Основные сведения о вас и бренде.","q":[{"c":"A1","k":"text","l":"Ваше имя"},{"c":"A2","k":"text","l":"Название бренда"},{"c":"A3","k":"text","l":"Сфера деятельности"},{"c":"A4","k":"text","l":"Год основания"},{"c":"A5","k":"text","l":"География работы"},{"c":"A6","k":"radio","l":"Модель","o":[["b2c","B2C"],["b2b","B2B"],["both","Обе"]]},{"c":"A7","k":"area","l":"Сайт и соцсети","h":"По одной ссылке в строке"},{"c":"A8","k":"radio","l":"Кто ещё работает в бизнесе","o":[["none","Никого"],["free","Подрядчики и фрилансеры"],["few","1–3 помощника"],["plan","Планирую найм"]]}]},{"id":"B","t":"B. Цель","l":"Зачем вам ребрендинг сейчас.","q":[{"c":"B1","k":"check","l":"Цели ребрендинга","h":"Можно выбрать несколько","o":[["grow","Рост продаж"],["market","Новый рынок или страна"],["hire","Найм команды"],["sale","Продажа бизнеса"],["invest","Привлечение инвестиций"],["personal","Личный бренд и экспертность"],["relaunch","Перезапуск после кризиса"],["refresh","Обновление устаревшего образа"]]},{"c":"B2","k":"radio","l":"Горизонт","o":[["6m","6 месяцев"],["1y","1 год"],["3y","3 года"]]},{"c":"B3","k":"scale","l":"Насколько срочно нужны изменения","h":"1 можно не спешить, 5 очень срочно"},{"c":"B4","k":"area","l":"Что через год будет означать, что ребрендинг удался?"}]},{"id":"C","t":"C. История","l":"Своими словами, как рассказали бы другу.","q":[{"c":"C1","k":"area","l":"Почему вы создали этот бренд?"},{"c":"C2","k":"area","l":"Какой момент стал поворотным в его истории?"},{"c":"C3","k":"area","l":"Какую историю о бренде вы рассказываете чаще всего?"},{"c":"C4","k":"area","l":"Чем вы гордитесь больше всего?"},{"c":"C5","k":"area","l":"Что исчезнет из мира, если бренда не станет?"}]},{"id":"D","t":"D. Как бренд говорит о себе","l":"Как бренд представлен сегодня.","q":[{"c":"D1","k":"text","l":"Бренд в одной фразе"},{"c":"D2","k":"text","l":"Три слова, которыми вы описали бы бренд","h":"Через запятую"},{"c":"D3","k":"area","l":"Что вы обещаете клиенту?"},{"c":"D4","k":"area","l":"Кто ваш идеальный клиент?"},{"c":"D5","k":"area","l":"Чем вы отличаетесь от конкурентов?"},{"c":"D6","k":"text","l":"До трёх конкурентов","h":"Через запятую"}]},{"id":"W","t":"W. Каким вы хотите видеть бренд","l":"Здесь нет правильных ответов. Пишите первое, что приходит в голову.","q":[{"c":"W1","k":"area","l":"Какую историю о вашем бренде вы хотели бы услышать от незнакомого человека через три года?"},{"c":"W2","k":"area","l":"Напишите отзыв, который вы мечтаете однажды прочитать"},{"c":"W3","k":"text","l":"Каким одним словом вы хотите, чтобы бренд называли?"},{"c":"W4","k":"area","l":"Если бы бренд был человеком, кем бы он был?","h":"Возраст, занятие, как говорит, как одевается"},{"c":"W5","k":"area","l":"Если бы бренд был местом, каким?"},{"c":"W6","k":"area","l":"Бренд любой сферы, которому вы немного завидуете. Чему именно?"}]},{"id":"WP","t":"W. Каким вы хотите видеть бренд","l":"","q":[{"c":"WP","k":"pairs","l":"Каким вы хотите видеть бренд?","h":"Отмечайте быстро, не раздумывая","rows":[["WP1","тихий","громкий"],["WP2","мастерская","сцена"],["WP3","хранитель","первооткрыватель"],["WP4","для своих","для всех"],["WP5","тепло","точность"],["WP6","традиция","эксперимент"]]}]},{"id":"WN","t":"W. Каким вы хотите видеть бренд","l":"","q":[{"c":"WN","k":"pairs","l":"А каков бренд сейчас, по вашему ощущению?","h":"Те же пары, отмечайте быстро","rows":[["WN1","тихий","громкий"],["WN2","мастерская","сцена"],["WN3","хранитель","первооткрыватель"],["WN4","для своих","для всех"],["WN5","тепло","точность"],["WN6","традиция","эксперимент"]]}]},{"id":"E","t":"E. Профиль бренда","l":"Выбирайте то, что ближе к правде сегодня, а не то, что правильно.","q":[{"c":"EP","k":"pairs","l":"Где вы на линии между двумя позициями?","h":"Обе позиции нормальны: отметьте, к какой вы ближе","rows":[["EP1","Клиенты приходят ко мне","Клиенты приходят за тем, что мы делаем"],["EP2","Бренд хорошо представляет себя без меня","Бренд лучше всего представляю я сам"],["EP3","Мы обещаем ровно то, что делаем","Мы обещаем то, к чему стремимся"],["EP4","О восприятии бренда сужу по отзывам и словам клиентов","О восприятии бренда сужу по своему чутью"],["EP5","Сегодня бренд для меня прежде всего обязательство","Сегодня бренд для меня прежде всего источник энергии"],["EP6","Лучше сохранить то, что работает, и улучшать по шагу","Лучше рискнуть и изменить многое сразу"],["EP7","Нынешние клиенты: главное, что у нас есть","Ради нужных клиентов можно потерять часть нынешних"],["EP8","История, которую рассказывает бренд, по-прежнему моя","Эта история уже немного чужая для меня"]]},{"c":"ES1","k":"radio","l":"Вы уезжаете на месяц без связи. Что вероятнее всего произойдёт?","o":[["a","Всё продолжит работать почти как обычно"],["b","Работа замедлится, но клиенты дождутся"],["c","Часть клиентов уйдёт или отложит заказы"],["d","Бизнес практически остановится"]]},{"c":"ES2","k":"radio","l":"Что чаще всего удивляет новых клиентов?","o":[["a","Получили больше, чем ожидали"],["b","Всё оказалось так, как описано"],["c","Цена, сроки или условия оказались другими"],["x","Не знаю, не спрашивал"]]},{"c":"ES3","k":"radio","l":"Если десять клиентов опишут бренд одним словом, сколько назовут одно и то же?","o":[["a","8–10"],["b","5–7"],["c","2–4"],["d","У каждого своё"],["x","Не знаю"]]},{"c":"ES4","k":"radio","l":"Вам предлагают сменить название бренда, которое вам дорого. Ваша первая реакция?","o":[["a","Это не обсуждается"],["b","Сначала докажите, зачем"],["c","Интересно, давайте посмотрим варианты"],["d","Давно об этом думаю"]]},{"c":"EB1","k":"radio","l":"Когда вы последний раз читали отзывы и комментарии о бренде целиком?","o":[["a","На этой неделе"],["b","В этом месяце"],["c","За последние полгода"],["x","Не помню"]]},{"c":"EB2","k":"radio","l":"Когда вы последний раз меняли что-то в продукте или сервисе после слов клиента?","o":[["a","В этом месяце"],["b","В этом квартале"],["c","В этом году"],["d","Не помню"]]},{"c":"EB3","k":"radio","l":"Сколько раз за последний месяц вы с удовольствием рассказывали историю бренда новым людям?","o":[["a","Ни разу"],["b","1–2"],["c","3–5"],["d","Больше 5"]]},{"c":"EB4","k":"radio","l":"Кто, кроме вас, публично говорит от имени бренда?","o":[["a","Никто"],["b","Иногда подрядчики или партнёры"],["c","Постоянно другие люди"]]},{"c":"EK","k":"points","l":"Почему клиенты выбирают вас? Распределите 100 баллов","rows":[["EK1","Лично я"],["EK2","Продукт или услуга"],["EK3","Цена"],["EK4","Удобство и сервис"],["EK5","Рекомендации"],["EK6","История и ценности бренда"]]},{"c":"EI","k":"agree","l":"Насколько вы согласны с утверждениями","rows":[["EI1","Я ни разу не сомневался в правильности выбранного пути."],["EI2","Все наши клиенты довольны."],["EI3","В том, как мы говорим о бренде, нечего улучшать."]]}]},{"id":"F","t":"F. Сюжет сейчас","l":"Какая фраза лучше всего описывает ваш бизнес сейчас?","q":[{"c":"F1","k":"radio","l":"","o":[["survival","Мы держимся: главное не потерять то, что есть"],["victim","Нам мешают обстоятельства, от нас мало что зависит"],["struggle","Мы делаем вопреки и доказываем свою правоту"],["stagnation","Всё как всегда: мы пробовали, но ничего не меняется"],["transition","Старое уже не работает, а куда идти, ещё не ясно"],["building","Мы решили и движемся: у нас есть план"],["mission","Мы делаем то, что должно быть сделано: смысл важнее результата"],["decline","Лучшие времена позади"]]}]},{"id":"G","t":"G. Где о вас говорят","l":"Это нужно, чтобы настроить исследование внешних голосов.","q":[{"c":"G1","k":"check","l":"Где о бренде пишут клиенты","h":"Можно выбрать несколько","o":[["maps","Карты (Google, Яндекс)"],["reviews","Сайты отзывов"],["market","Маркетплейсы"],["social","Соцсети"],["tg","Telegram-каналы и чаты"],["forums","Форумы и сообщества"],["none","Нигде, насколько я знаю"]]},{"c":"G2","k":"radio","l":"Партнёры или подрядчики публично упоминают вас","o":[["yes","Да"],["no","Нет"],["unk","Не знаю"]]},{"c":"G3","k":"radio","l":"СМИ и блогеры писали о вас","o":[["reg","Регулярно"],["some","Иногда"],["no","Нет"]]},{"c":"G4","k":"radio","l":"Инвесторы высказывались о вас публично","o":[["yes","Да"],["no","Нет"],["na","Инвесторов нет"]]},{"c":"G5","k":"radio","l":"Примерный объём отзывов и упоминаний","o":[["lt20","До 20"],["mid","20–100"],["hi","Больше 100"],["unk","Не знаю"]]}]},{"id":"H","t":"H. Рамки","l":"Что важно учесть с самого начала.","q":[{"c":"H1","k":"check","l":"Что нельзя менять","h":"Можно выбрать несколько","o":[["name","Название"],["logo","Логотип"],["colors","Фирменные цвета"],["slogan","Слоган"],["nothing","Менять можно всё"]]},{"c":"H2","k":"radio","l":"Уровень исследования внешних голосов","o":[["base","Базовый, открытые источники"],["deep","Расширенный, платный мониторинг"],["disc","Обсудить"]]},{"c":"H3","k":"area","l":"Что ещё важно знать о вас и бренде?"}]}],
+  en: [{"id":"A","t":"A. Profile","l":"Basic information about you and the brand.","q":[{"c":"A1","k":"text","l":"Your name"},{"c":"A2","k":"text","l":"Brand name"},{"c":"A3","k":"text","l":"Field of activity"},{"c":"A4","k":"text","l":"Year founded"},{"c":"A5","k":"text","l":"Where you operate"},{"c":"A6","k":"radio","l":"Model","o":[["b2c","B2C"],["b2b","B2B"],["both","Both"]]},{"c":"A7","k":"area","l":"Website and social media","h":"One link per line"},{"c":"A8","k":"radio","l":"Who else works in the business","o":[["none","No one"],["free","Contractors and freelancers"],["few","1–3 helpers"],["plan","Planning to hire"]]}]},{"id":"B","t":"B. Goal","l":"Why rebrand now.","q":[{"c":"B1","k":"check","l":"Rebranding goals","h":"You can choose several","o":[["grow","Sales growth"],["market","New market or country"],["hire","Hiring a team"],["sale","Selling the business"],["invest","Raising investment"],["personal","Personal brand and expertise"],["relaunch","Relaunch after a crisis"],["refresh","Refreshing an outdated image"]]},{"c":"B2","k":"radio","l":"Horizon","o":[["6m","6 months"],["1y","1 year"],["3y","3 years"]]},{"c":"B3","k":"scale","l":"How urgently changes are needed","h":"1 no rush, 5 very urgent"},{"c":"B4","k":"area","l":"What will show, a year from now, that the rebranding worked?"}]},{"id":"C","t":"C. Story","l":"In your own words, as you would tell a friend.","q":[{"c":"C1","k":"area","l":"Why did you create this brand?"},{"c":"C2","k":"area","l":"What moment became a turning point in its story?"},{"c":"C3","k":"area","l":"What story about the brand do you tell most often?"},{"c":"C4","k":"area","l":"What are you most proud of?"},{"c":"C5","k":"area","l":"What would disappear from the world if the brand were gone?"}]},{"id":"D","t":"D. How the brand talks about itself","l":"How the brand is presented today.","q":[{"c":"D1","k":"text","l":"The brand in one sentence"},{"c":"D2","k":"text","l":"Three words you would use to describe the brand","h":"Separated by commas"},{"c":"D3","k":"area","l":"What do you promise the client?"},{"c":"D4","k":"area","l":"Who is your ideal client?"},{"c":"D5","k":"area","l":"How are you different from competitors?"},{"c":"D6","k":"text","l":"Up to three competitors","h":"Separated by commas"}]},{"id":"W","t":"W. How you want to see the brand","l":"There are no right answers here. Write the first thing that comes to mind.","q":[{"c":"W1","k":"area","l":"What story about your brand would you like to hear from a stranger three years from now?"},{"c":"W2","k":"area","l":"Write the review you dream of reading one day"},{"c":"W3","k":"text","l":"In one word, what do you want the brand to be called?"},{"c":"W4","k":"area","l":"If the brand were a person, who would it be?","h":"Age, occupation, how they speak, how they dress"},{"c":"W5","k":"area","l":"If the brand were a place, what kind?"},{"c":"W6","k":"area","l":"A brand from any field you slightly envy. What exactly do you envy?"}]},{"id":"WP","t":"W. How you want to see the brand","l":"","q":[{"c":"WP","k":"pairs","l":"How do you want to see the brand?","h":"Mark quickly, without overthinking","rows":[["WP1","quiet","loud"],["WP2","workshop","stage"],["WP3","keeper","pioneer"],["WP4","for insiders","for everyone"],["WP5","warmth","precision"],["WP6","tradition","experiment"]]}]},{"id":"WN","t":"W. How you want to see the brand","l":"","q":[{"c":"WN","k":"pairs","l":"And what is the brand like now, as you feel it?","h":"The same pairs, mark quickly","rows":[["WN1","quiet","loud"],["WN2","workshop","stage"],["WN3","keeper","pioneer"],["WN4","for insiders","for everyone"],["WN5","warmth","precision"],["WN6","tradition","experiment"]]}]},{"id":"E","t":"E. Brand profile","l":"Choose what is closer to the truth today, not what is right.","q":[{"c":"EP","k":"pairs","l":"Where are you on the line between two positions?","h":"Both positions are fine: mark which one you are closer to","rows":[["EP1","Clients come to me","Clients come for what we do"],["EP2","The brand presents itself well without me","I am the one who presents the brand best"],["EP3","We promise exactly what we deliver","We promise what we aspire to"],["EP4","I judge how the brand is perceived by client reviews and words","I judge how the brand is perceived by my own instinct"],["EP5","Today the brand is above all an obligation for me","Today the brand is above all a source of energy for me"],["EP6","Better to keep what works and improve step by step","Better to take a risk and change a lot at once"],["EP7","Our current clients are the most important thing we have","For the right clients we can lose some current ones"],["EP8","The story the brand tells is still mine","This story already feels a little foreign to me"]]},{"c":"ES1","k":"radio","l":"You go away for a month with no connection. What is most likely to happen?","o":[["a","Everything keeps running almost as usual"],["b","Work slows down, but clients wait"],["c","Some clients leave or postpone orders"],["d","The business practically stops"]]},{"c":"ES2","k":"radio","l":"What surprises new clients most often?","o":[["a","They got more than they expected"],["b","Everything was as described"],["c","Price, timing or terms turned out different"],["x","I don’t know, I haven’t asked"]]},{"c":"ES3","k":"radio","l":"If ten clients described the brand in one word, how many would use the same word?","o":[["a","8–10"],["b","5–7"],["c","2–4"],["d","Everyone would say something different"],["x","I don’t know"]]},{"c":"ES4","k":"radio","l":"You are advised to change a brand name you hold dear. Your first reaction?","o":[["a","Not up for discussion"],["b","First prove why"],["c","Interesting, let’s look at options"],["d","I have been thinking about it for a while"]]},{"c":"EB1","k":"radio","l":"When did you last read the reviews and comments about the brand in full?","o":[["a","This week"],["b","This month"],["c","In the last six months"],["x","I don’t remember"]]},{"c":"EB2","k":"radio","l":"When did you last change something in the product or service after a client’s words?","o":[["a","This month"],["b","This quarter"],["c","This year"],["d","I don’t remember"]]},{"c":"EB3","k":"radio","l":"How many times in the last month did you enjoy telling the brand’s story to new people?","o":[["a","Never"],["b","1–2"],["c","3–5"],["d","More than 5"]]},{"c":"EB4","k":"radio","l":"Who, besides you, speaks publicly on behalf of the brand?","o":[["a","No one"],["b","Sometimes contractors or partners"],["c","Other people, regularly"]]},{"c":"EK","k":"points","l":"Why do clients choose you? Distribute 100 points","rows":[["EK1","Me personally"],["EK2","Product or service"],["EK3","Price"],["EK4","Convenience and service"],["EK5","Recommendations"],["EK6","Brand story and values"]]},{"c":"EI","k":"agree","l":"How much do you agree with the statements","rows":[["EI1","I have never doubted the path I chose."],["EI2","All our clients are satisfied."],["EI3","There is nothing to improve in how we talk about the brand."]]}]},{"id":"F","t":"F. The story now","l":"Which phrase best describes your business now?","q":[{"c":"F1","k":"radio","l":"","o":[["survival","We are holding on: the main thing is not to lose what we have"],["victim","Circumstances are against us, little depends on us"],["struggle","We act against the odds and prove we are right"],["stagnation","Everything as usual: we tried, but nothing changes"],["transition","The old no longer works, and where to go is not yet clear"],["building","We decided and we are moving: we have a plan"],["mission","We do what has to be done: meaning matters more than results"],["decline","The best times are behind us"]]}]},{"id":"G","t":"G. Where people talk about you","l":"This is needed to set up the research of external voices.","q":[{"c":"G1","k":"check","l":"Where clients write about the brand","h":"You can choose several","o":[["maps","Maps (Google, Yandex)"],["reviews","Review sites"],["market","Marketplaces"],["social","Social media"],["tg","Telegram-channels and chats"],["forums","Forums and communities"],["none","Nowhere, as far as I know"]]},{"c":"G2","k":"radio","l":"Partners or contractors mention you publicly","o":[["yes","Yes"],["no","No"],["unk","I don’t know"]]},{"c":"G3","k":"radio","l":"Media and bloggers have written about you","o":[["reg","Regularly"],["some","Sometimes"],["no","No"]]},{"c":"G4","k":"radio","l":"Investors have spoken about you publicly","o":[["yes","Yes"],["no","No"],["na","No investors"]]},{"c":"G5","k":"radio","l":"Approximate volume of reviews and mentions","o":[["lt20","Up to 20"],["mid","20–100"],["hi","More than 100"],["unk","I don’t know"]]}]},{"id":"H","t":"H. Constraints","l":"What matters from the very start.","q":[{"c":"H1","k":"check","l":"What must not change","h":"You can choose several","o":[["name","Name"],["logo","Logo"],["colors","Brand colours"],["slogan","Slogan"],["nothing","Everything can change"]]},{"c":"H2","k":"radio","l":"Level of external-voices research","o":[["base","Basic, open sources"],["deep","Extended, paid monitoring"],["disc","To discuss"]]},{"c":"H3","k":"area","l":"What else is important to know about you and the brand?"}]}]
+} /* FP-QUESTIONS:END */;
+
+const API = '/api';
+const T = {
+  ru: {
+    doc: 'Бриф FP', sub: 'Нарратив бренда · Первое лицо',
+    login: 'Введите код доступа из приглашения', enter: 'Войти', checking: 'Проверяем…',
+    intro: 'Анкета занимает 35–45 минут. Отвечайте так, как есть, а не так, как принято говорить о бренде: правильных ответов нет.',
+    note: 'Ответы сохраняются на этом устройстве. Можно прерваться и вернуться по тому же коду.',
+    consent: "Я согласен(а) на обработку моих ответов, включая название бренда и ссылки, в исследовательских целях и для повышения эффективности Association de l'Intelligence Narrative® согласно GDPR. Подробнее — в Политике конфиденциальности. Я знаю о праве отозвать согласие и потребовать удаления.",
+    consent_err: 'Необходимо согласие для продолжения',
+    start: 'Начать', resume: 'Продолжить', back: 'Назад', next: 'Далее', submit: 'Отправить', submit_anyway: 'Отправить так', sending: 'Отправляем…',
+    filled: (p) => p + '% заполнено',
+    sum: (t) => `Сумма: ${t} из 100` + (t && t !== 100 ? '. Доли будут пересчитаны пропорционально.' : ''),
+    agree: ['совсем не согласен', 'полностью согласен'], or: 'или',
+    miss: (n) => `Без ответа: ${n}. После отправки вернуться к анкете нельзя.`,
+    done: 'Спасибо!', done_text: 'Ваши ответы получены и переданы фасилитатору программы.',
+    fail: 'Не удалось отправить ответы',
+    fail_text: 'Ответы сохранены на этом устройстве, ничего не потеряно. Попробуйте отправить ещё раз. Если не помогает, проверьте связь или свяжитесь с организатором.',
+    retry: 'Повторить отправку', conn: 'Нет связи с сервером. Попробуйте позже.', many: 'Слишком много попыток. Подождите 15 минут.',
+    reasons: {
+      not_found: 'Код не найден. Проверьте приглашение и попробуйте снова.',
+      already_used: 'Этот код уже использован: анкета по нему сдана.',
+      wrong_test: 'Этот код выдан для другого теста. Проверьте приглашение.',
+      expired: 'Срок действия кода истёк. Обратитесь к организатору.',
+    },
+  },
+  en: {
+    doc: 'Brief FP', sub: 'Brand Narrative · First Person',
+    login: 'Enter the access code from your invitation', enter: 'Enter', checking: 'Checking…',
+    intro: 'The brief takes 35–45 minutes. Answer as things are, not as one is expected to talk about a brand: there are no right answers.',
+    note: 'Your answers are saved on this device. You can pause and come back with the same code.',
+    consent: "I consent to the processing of my answers, including the brand name and links, for research purposes and to improve effectiveness, by Association de l'Intelligence Narrative® in accordance with GDPR. See the Privacy Policy for details. I know that I can withdraw my consent and request deletion.",
+    consent_err: 'Consent is required to continue',
+    start: 'Start', resume: 'Continue', back: 'Back', next: 'Next', submit: 'Submit', submit_anyway: 'Submit as is', sending: 'Sending…',
+    filled: (p) => p + '% completed',
+    sum: (t) => `Total: ${t} of 100` + (t && t !== 100 ? '. Shares will be recalculated proportionally.' : ''),
+    agree: ['strongly disagree', 'strongly agree'], or: 'or',
+    miss: (n) => `Unanswered: ${n}. You cannot return to the brief after submitting it.`,
+    done: 'Thank you!', done_text: 'Your answers have been received and passed to the programme facilitator.',
+    fail: 'Your answers could not be sent',
+    fail_text: 'Your answers are saved on this device, nothing is lost. Try sending them again. If that does not help, check your connection or contact the organiser.',
+    retry: 'Send again', conn: 'No connection to the server. Please try later.', many: 'Too many attempts. Please wait 15 minutes.',
+    reasons: {
+      not_found: 'Code not found. Check the invitation and try again.',
+      already_used: 'This code has already been used: the brief has been submitted.',
+      wrong_test: 'This code was issued for a different test. Check the invitation.',
+      expired: 'This code has expired. Please contact the organiser.',
+    },
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let LANG = 'ru', t = T.ru, STEPS = [];
+let D = {}, step = 0, accessCode = '', armed = false, sending = false;
+
+function applyLanguage(lang) {
+  LANG = T[lang] ? lang : 'ru'; t = T[LANG];
+  document.documentElement.lang = LANG;
+  document.title = t.doc + ' · ADIN';
+  const set = { 'logo-sub': t.sub, 'login-title': t.doc, 'login-sub': t.login, 'btn-enter': t.enter, 'intro-title': t.doc,
+    'intro-text': t.intro, 'intro-note': t.note, 'consent-text': t.consent, 'consent-err': t.consent_err, 'btn-start': t.start,
+    'btn-back': t.back, 'finish-title': t.done, 'finish-text': t.done_text, 'error-title': t.fail, 'error-text': t.fail_text, 'btn-retry': t.retry };
+  for (const id in set) $(id).textContent = set[id];
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  $('progress').hidden = id !== 'screen-form';
+  scrollTo(0, 0);
+}
+
+// ── Черновик на устройстве, по коду доступа ─────────────────────────────────
+const draftKey = () => 'adin_fp_draft_' + accessCode;
+function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify({ answers: D, step })); } catch (e) {} }
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+    if (d && d.answers && typeof d.answers === 'object') { D = d.answers; step = Math.max(0, Math.min(Number(d.step) || 0, STEPS.length - 1)); return true; }
+  } catch (e) {}
+  return false;
+}
+function clearDraft() { try { localStorage.removeItem(draftKey()); } catch (e) {} }
+
+// ── Вопросы ─────────────────────────────────────────────────────────────────
+const pill = (name, value, label, type) => `<label class="pill"><input type="${type}" name="${name}" value="${esc(value)}"><span>${esc(label)}</span></label>`;
+const five = (name) => `<div class="five">${[1, 2, 3, 4, 5].map(i => pill(name, i, i, 'radio')).join('')}</div>`;
+const hint = (q) => q.h ? `<small>${esc(q.h)}</small>` : '';
+
+function field(q) {
+  const id = 'f-' + q.c;
+  const group = (body) => `<fieldset class="q">${q.l ? `<legend class="t">${esc(q.l)}</legend>` : ''}${hint(q)}${body}</fieldset>`;
+  if (q.k === 'text') return `<div class="q"><label class="t" for="${id}">${esc(q.l)}</label>${hint(q)}<input class="f" type="text" id="${id}" name="${q.c}" maxlength="1000"></div>`;
+  if (q.k === 'area') return `<div class="q"><label class="t" for="${id}">${esc(q.l)}</label>${hint(q)}<textarea class="f" id="${id}" name="${q.c}" maxlength="5000"></textarea></div>`;
+  if (q.k === 'radio') return group(`<div class="opts">${q.o.map(o => pill(q.c, o[0], o[1], 'radio')).join('')}</div>`);
+  if (q.k === 'check') return group(`<div class="opts">${q.o.map(o => pill(q.c, o[0], o[1], 'checkbox')).join('')}</div>`);
+  if (q.k === 'scale') return group(five(q.c));
+  if (q.k === 'pairs') return group(q.rows.map(r => `<div class="row pair" role="radiogroup" aria-label="${esc(r[1])} ${t.or} ${esc(r[2])}"><span class="l">${esc(r[1])}</span>${five(r[0])}<span class="r">${esc(r[2])}</span></div>`).join(''));
+  if (q.k === 'agree') return group(`<div class="ends"><span>${t.agree[0]}</span><span>${t.agree[1]}</span></div>` +
+    q.rows.map(r => `<div class="row agree" role="radiogroup" aria-label="${esc(r[1])}"><span>${esc(r[1])}</span>${five(r[0])}</div>`).join(''));
+  if (q.k === 'points') return group(q.rows.map(r => `<div class="row pts"><label for="f-${r[0]}">${esc(r[1])}</label><input class="f" type="number" min="0" max="100" step="5" inputmode="numeric" id="f-${r[0]}" name="${r[0]}"></div>`).join('') + '<p class="sum" id="eksum" aria-live="polite"></p>');
+  return '';
+}
+
+// Коды ответов вопроса: у таблиц их несколько, «100 баллов» — один ответ.
+const codesOf = (q) => q.k === 'pairs' || q.k === 'agree' ? q.rows.map(r => r[0]) : [q.c];
+const answered = (c) => {
+  if (c === 'EK') return pointsTotal() > 0;
+  const v = D[c];
+  return Array.isArray(v) ? v.length > 0 : v !== undefined && String(v).trim() !== '';
+};
+const pointsTotal = () => [1, 2, 3, 4, 5, 6].reduce((s, i) => s + (Number(D['EK' + i]) || 0), 0);
+
+function progress() {
+  const all = STEPS.flatMap(s => s.q.flatMap(codesOf));
+  const p = Math.round(all.filter(answered).length / all.length * 100);
+  $('pbar').style.width = p + '%'; $('ptxt').textContent = t.filled(p);
+  const sum = $('eksum'); if (sum) sum.textContent = t.sum(pointsTotal());
+}
+
+function render(focus) {
+  const s = STEPS[step];
+  armed = false;
+  $('step-title').textContent = s.t;
+  $('step-lead').textContent = s.l; $('step-lead').hidden = !s.l;
+  $('step-body').innerHTML = s.q.map(field).join('');
+  for (const el of $('step-body').querySelectorAll('input,textarea')) {
+    const v = D[el.name];
+    if (el.type === 'radio') el.checked = v != null && String(v) === el.value;
+    else if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+    else el.value = v ?? '';
+  }
+  $('miss').hidden = true;
+  $('btn-back').style.visibility = step ? 'visible' : 'hidden';
+  $('btn-next').textContent = step === STEPS.length - 1 ? t.submit : t.next;
+  progress(); scrollTo(0, 0);
+  if (focus) $('step-title').focus({ preventScroll: true });
+}
+
+function onInput(e) {
+  const el = e.target; if (!el.name) return;
+  if (el.type === 'checkbox') {
+    // «Нигде» и «Менять можно всё» исключают остальные варианты — и наоборот.
+    const solo = ['none', 'nothing'], boxes = [...document.querySelectorAll(`input[name="${el.name}"]`)];
+    if (el.checked) boxes.forEach(b => { if (b !== el && (solo.includes(el.value) || solo.includes(b.value))) b.checked = false; });
+    // Порядок — как отмечали: по нему перечислены источники у фасилитатора.
+    const on = boxes.filter(b => b.checked).map(b => b.value), was = Array.isArray(D[el.name]) ? D[el.name].filter(x => on.includes(x)) : [];
+    D[el.name] = [...was, ...on.filter(x => !was.includes(x))];
+  }
+  else if (el.type === 'radio') D[el.name] = /^\d$/.test(el.value) ? Number(el.value) : el.value;
+  else if (el.type === 'number') D[el.name] = el.value === '' ? '' : Math.max(0, Number(el.value) || 0);
+  else D[el.name] = el.value;
+  if (armed) { armed = false; $('miss').hidden = true; $('btn-next').textContent = t.submit; }
+  saveDraft(); progress();
+}
+
+function go(n) { step = n; saveDraft(); render(true); }
+
+// Код одноразовый: перед отправкой с пропусками показываем, где они.
+function next() {
+  if (step < STEPS.length - 1) return go(step + 1);
+  const gaps = STEPS.map((s, i) => ({ i, s, n: s.q.flatMap(codesOf).filter(c => !answered(c)).length })).filter(x => x.n);
+  if (gaps.length && !armed) {
+    armed = true;
+    const name = (g) => g.s.t + (g.s.id.length > 1 ? ' · ' + g.s.q[0].l : '');
+    $('miss').innerHTML = `<b>${t.miss(gaps.reduce((a, g) => a + g.n, 0))}</b><ul>${gaps.map(g => `<li><button type="button" data-step="${g.i}">${esc(name(g))}: ${g.n}</button></li>`).join('')}</ul>`;
+    $('miss').hidden = false; $('miss').scrollIntoView({ block: 'nearest' });
+    $('btn-next').textContent = t.submit_anyway;
+    return;
+  }
+  submitForm();
+}
+
+async function submitForm() {
+  if (sending) return;
+  sending = true;
+  const btns = [$('btn-next'), $('btn-retry'), $('btn-back')];
+  btns.forEach(b => { b.disabled = true; });
+  $('btn-next').textContent = $('btn-retry').textContent = t.sending;
+  try {
+    const r = await fetch(API + '/fp/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: accessCode, answers: D, consent: true }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!data.success) { $('error-detail').textContent = t.reasons[data.reason] || (LANG === 'ru' && data.error) || ''; throw null; }
+    clearDraft(); showScreen('screen-finish');
+  } catch (e) {
+    if (e) $('error-detail').textContent = t.conn;
+    showScreen('screen-error');
+  } finally {
+    sending = false; btns.forEach(b => { b.disabled = false; });
+    $('btn-next').textContent = t.submit; $('btn-retry').textContent = t.retry;
+  }
+}
+
+// ── Вход по коду ────────────────────────────────────────────────────────────
+function loginError(msg) {
+  $('login-error').textContent = msg; $('login-error').hidden = !msg;
+  $('btn-enter').disabled = false; $('btn-enter').textContent = t.enter;
+}
+async function enter() {
+  const raw = $('code-input').value.trim().toUpperCase();
+  if (raw.length < 6) return loginError(t.reasons.not_found);
+  loginError(''); $('btn-enter').disabled = true; $('btn-enter').textContent = t.checking;
+  try {
+    const r = await fetch(API + '/test/verify-code', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: raw, test_type: 'brand_fp' }),
+    });
+    if (r.status === 429) return loginError(t.many);
+    const data = await r.json();
+    // Код перенесён на другой инстанс — уходим туда с ним же.
+    if (!data.valid && data.reason === 'moved' && data.redirect) { location.replace(data.redirect); return; }
+    if (!data.valid) return loginError(t.reasons[data.reason] || t.reasons.not_found);
+    const cfg = await fetch(API + '/fp/form-config').then(x => { if (!x.ok) throw 0; return x.json(); });
+    accessCode = raw.replace(/[\s-]/g, '');
+    applyLanguage(data.language);
+    // Имя не спрашиваем там, где сервер его не хранит (RU-инстанс).
+    STEPS = QUESTIONS[LANG].map(s => ({ ...s, q: s.q.filter(q => q.c !== 'A1' || cfg.ask_owner_name) }));
+    $('btn-start').textContent = loadDraft() ? t.resume : t.start;
+    showScreen('screen-intro');
+  } catch (e) { loginError(t.conn); }
+}
+
+$('login-form').addEventListener('submit', e => { e.preventDefault(); enter(); });
+$('btn-start').addEventListener('click', () => {
+  $('consent-err').hidden = $('consent').checked;
+  if ($('consent').checked) { showScreen('screen-form'); render(true); }
+});
+$('step-body').addEventListener('input', onInput);
+$('btn-back').addEventListener('click', () => go(step - 1));
+$('btn-next').addEventListener('click', next);
+$('btn-retry').addEventListener('click', submitForm);
+$('miss').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(Number(b.dataset.step)); });
+
+// Язык до ввода кода — по браузеру; после входа его задаёт код.
+applyLanguage(/^(ru|be|uk|kk|hy)/i.test(navigator.language || 'ru') ? 'ru' : 'en');
+
+// ?code=ADIN-XXXX — прямая ссылка или переход с другого инстанса.
+(function () {
+  const c = new URLSearchParams(location.search).get('code');
+  if (!c) return;
+  $('code-input').value = c.trim().toUpperCase();
+  history.replaceState(null, '', location.pathname);
+  enter();
+})();
+</script>
+</body>
+</html>
